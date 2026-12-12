@@ -198,11 +198,13 @@ function TextDialog({
             </span>
             <p className="dialog-alt">
               <Smartphone size={13} aria-hidden />
-              on a phone you can{' '}
-              <a className="dialog-link" href={href}>
-                open messages with the text
-              </a>{' '}
-              instead.
+              <span>
+                on a phone you can{' '}
+                <a className="dialog-link" href={href}>
+                  open messages with the text
+                </a>{' '}
+                instead.
+              </span>
             </p>
           </>
         ) : (
