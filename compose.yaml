@@ -1,0 +1,112 @@
+# Single-replica deployment for "aurelia" — https://aurelia.amber.systems
+#
+# Usage (see docs/DEPLOY.md for the full guide):
+#   cp .env.example .env    # fill in values; set POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   docker compose logs -f app
+#
+# Notes:
+# - Exactly ONE app replica. The worker loop runs in-process, so scaling the
+#   app above one would duplicate outbound sends.
+# - The app binds 127.0.0.1:3000; COMPOSE_PROFILES=public enables Caddy.
+# - DATABASE_URL is wired to the db service below; a DATABASE_URL in .env is
+#   intentionally NOT used here. The password comes from POSTGRES_PASSWORD
+#   (required, no default).
+# - Google and Luxor settings are wired from the same .env values shown in
+#   .env.example. Luxor stays simulated unless LUXOR_MODE is explicitly "live".
+# - Only the public PostHog project token and host go into the browser build.
+
+name: aurelia
+
+services:
+  caddy:
+    profiles: [public]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PORT: ${PORT:-3000}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aurelia
+      POSTGRES_DB: aurelia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Not published to the host — only reachable on the compose network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurelia -d aurelia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      args:
+        VITE_POSTHOG_PROJECT_TOKEN: ${VITE_POSTHOG_PROJECT_TOKEN:-}
+        VITE_POSTHOG_HOST: ${VITE_POSTHOG_HOST:-}
+    networks: [default, edge]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://aurelia:${POSTGRES_PASSWORD}@db:5432/aurelia
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://aurelia.amber.systems}
+      PORT: ${PORT:-3000}
+      PLAN_TIMEZONE: ${PLAN_TIMEZONE:-Europe/London}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      INFERENCE_BASE_URL: ${INFERENCE_BASE_URL:-https://inference-router.amber.systems/v1}
+      INFERENCE_API_KEY: ${INFERENCE_API_KEY:-}
+      INFERENCE_MODEL_ID: ${INFERENCE_MODEL_ID:-aurelia-router}
+      INFERENCE_DAILY_LIMIT: ${INFERENCE_DAILY_LIMIT:-250}
+      NEBIUS_BASE_URL: ${NEBIUS_BASE_URL:-https://api.tokenfactory.nebius.com/v1}
+      NEBIUS_API_KEY: ${NEBIUS_API_KEY:-}
+      NEBIUS_MODEL_ID: ${NEBIUS_MODEL_ID:-}
+      NEBIUS_DAILY_LIMIT: ${NEBIUS_DAILY_LIMIT:-250}
+      LINQ_API_KEY: ${LINQ_API_KEY:-}
+      LINQ_FROM: ${LINQ_FROM:-}
+      LINQ_WEBHOOK_SECRET: ${LINQ_WEBHOOK_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GMAIL_ENCRYPTION_KEY: ${GMAIL_ENCRYPTION_KEY:-}
+      LUXOR_MODE: ${LUXOR_MODE:-simulated}
+      LUXOR_API_KEY: ${LUXOR_API_KEY:-}
+      LUXOR_BROWSER_IMAGE: ${LUXOR_BROWSER_IMAGE:-}
+      LUXOR_ALLOWED_HOSTS: ${LUXOR_ALLOWED_HOSTS:-}
+      LUXOR_DAILY_LIMIT: ${LUXOR_DAILY_LIMIT:-20}
+      MS_PROJECT_ID: ${MS_PROJECT_ID:-}
+      MS_INGEST_KEY: ${MS_INGEST_KEY:-}
+      MS_HASH_SECRET: ${MS_HASH_SECRET:-}
+      MS_TEST_NUMBERS: ${MS_TEST_NUMBERS:-}
+      MS_VISITOR_SCRIPT: ${MS_VISITOR_SCRIPT:-}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  edge:

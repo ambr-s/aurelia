@@ -1,0 +1,410 @@
+/* Public link checker — warm editorial card matching aurelia's paper/ink
+   palette. Scoped under .lab so nothing leaks into the rest of the page. */
+
+.lab {
+  --ink-faint: #587267;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+  scroll-margin-top: 76px; /* clear the sticky topbar on deep-link scroll */
+}
+
+.lab-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lab-summary::-webkit-details-marker {
+  display: none;
+}
+
+.lab-summary:hover {
+  border-color: color-mix(in srgb, var(--ink-faint) 45%, var(--line));
+}
+
+.lab-summary:focus-visible {
+  outline: 2px solid var(--green-cta);
+  outline-offset: 2px;
+}
+
+.lab[open] > .lab-summary {
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.lab-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lab-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.lab-sub {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.01em;
+}
+
+.lab-summary-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.lab-chip {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  background: var(--paper-2);
+  white-space: nowrap;
+}
+
+.lab-chip-sim {
+  border-color: color-mix(in srgb, var(--peach-deep) 55%, var(--line));
+  background: color-mix(in srgb, var(--peach) 38%, var(--card));
+  color: #8a4a22;
+}
+
+.lab-chip-live {
+  border-color: color-mix(in srgb, var(--green-cta) 40%, var(--line));
+  background: color-mix(in srgb, var(--lime) 45%, var(--card));
+  color: var(--green-cta);
+}
+
+.lab-chevron {
+  color: var(--ink-faint);
+  transition: transform 0.18s ease;
+}
+
+.lab[open] > .lab-summary .lab-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------- open body ---------- */
+
+.lab-body {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px 22px;
+}
+
+.lab-intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+
+/* ---------- fields ---------- */
+
+.lab-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.lab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lab-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+
+.lab-input {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  width: 100%;
+}
+
+.lab-input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.75;
+}
+
+.lab-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ink-faint) 45%, var(--line));
+}
+
+.lab-input:focus-visible {
+  outline: 2px solid var(--green-cta);
+  outline-offset: 1px;
+}
+
+.lab-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- examples ---------- */
+
+.lab-examples {
+  border: none;
+  margin: 0 0 16px;
+  padding: 0;
+  min-width: 0;
+}
+
+.lab-examples-legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+
+.lab-examples-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  clear: both;
+}
+
+.lab-example {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.lab-example:hover:not(:disabled) {
+  border-color: var(--ink-faint);
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.lab-example:focus-visible {
+  outline: 2px solid var(--green-cta);
+  outline-offset: 2px;
+}
+
+.lab-example:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lab-example-on {
+  border-color: color-mix(in srgb, var(--green-cta) 55%, var(--line));
+  background: color-mix(in srgb, var(--lime) 32%, var(--card));
+  color: var(--ink);
+}
+
+/* ---------- actions ---------- */
+
+.lab-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.lab-sim-note {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  max-width: 52ch;
+}
+
+/* ---------- result ---------- */
+
+.lab-result {
+  min-height: 0;
+}
+
+.lab-error {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+  background: color-mix(in srgb, var(--danger) 8%, var(--card));
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.lab-outcome {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  padding: 13px 15px;
+  font-size: 13.5px;
+}
+
+.lab-outcome-pass {
+  border-color: color-mix(in srgb, #6a9235 40%, var(--line));
+  background: color-mix(in srgb, var(--lime) 30%, var(--card));
+}
+
+.lab-outcome-fail {
+  border-color: color-mix(in srgb, var(--peach-deep) 60%, var(--line));
+  background: color-mix(in srgb, var(--peach) 30%, var(--card));
+}
+
+.lab-outcome-warn {
+  border-color: color-mix(in srgb, var(--peach-deep) 45%, var(--line));
+  background: color-mix(in srgb, var(--peach) 18%, var(--card));
+}
+
+.lab-outcome-neutral {
+  background: var(--paper-2);
+}
+
+.lab-outcome-line {
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.lab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  background: var(--card);
+}
+
+.lab-status svg {
+  flex: none;
+}
+
+.lab-status-open {
+  border-color: color-mix(in srgb, #6a9235 45%, var(--line));
+  background: color-mix(in srgb, var(--lime) 40%, var(--card));
+  color: var(--green-cta);
+}
+
+.lab-status-broken {
+  border-color: color-mix(in srgb, var(--peach-deep) 60%, var(--line));
+  background: color-mix(in srgb, var(--peach) 38%, var(--card));
+  color: #8a4a22;
+}
+
+.lab-status-signin,
+.lab-status-unreachable {
+  border-color: color-mix(in srgb, var(--peach-deep) 45%, var(--line));
+  background: color-mix(in srgb, var(--peach) 22%, var(--card));
+  color: #8a4a22;
+}
+
+.lab-status-blocked {
+  border-style: dashed;
+  color: var(--ink-faint);
+  background: transparent;
+}
+
+.lab-outcome-title {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lab-meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.lab-answer {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.lab-quote {
+  margin: 8px 0 0;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--peach);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 720px) {
+  .lab-body {
+    padding: 16px 16px 18px;
+  }
+
+  .lab-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-summary {
+    padding: 14px 16px;
+  }
+
+  .lab-title {
+    font-size: 17px;
+  }
+
+  .lab-input { font-size: 16px; }
+  .lab-summary { flex-wrap: wrap; }
+  .lab-summary-text { flex: 1 1 175px; }
+  .lab-summary-side { margin-left: auto; }
+  .lab-example { min-height: 42px; }
+}

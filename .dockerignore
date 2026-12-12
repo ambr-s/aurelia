@@ -1,0 +1,28 @@
+# Version control and local state
+.git
+.data
+
+# Secrets — never enter the build context or the image
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output (rebuilt inside the image)
+node_modules
+dist
+
+# Test/QA artifacts not needed for build or runtime
+coverage
+test-results
+playwright-report
+qa
+
+# Misc
+*.log
+.DS_Store
+Dockerfile
+.dockerignore
+compose.yaml
+Caddyfile
+docs
+HANDOFF.md

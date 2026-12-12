@@ -1,0 +1,11 @@
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './finish.css'
+import CookieBanner from './CookieBanner.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <>
+    <App />
+    <CookieBanner />
+  </>,
+)

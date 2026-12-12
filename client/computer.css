@@ -1,0 +1,46 @@
+.computer-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+
+.computer-note h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin: 0;
+  font: 540 clamp(21px, 2.2vw, 26px)/1.2 var(--font-display);
+  letter-spacing: -.025em;
+}
+
+.computer-note svg {
+  background: var(--lime);
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 50%;
+}
+
+.computer-note p {
+  margin: 0;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.computer-note a {
+  color: var(--green-cta);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 820px) {
+  .computer-note {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+}

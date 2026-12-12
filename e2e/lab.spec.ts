@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test'
+import { linkExamples } from '../shared/lab.ts'
+
+test('the checker mounts only on #sandbox and leaves with the fragment', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', req => { if (req.url().includes('/api/sandbox')) requests.push(req.url()) })
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.locator('a[href="#sandbox"], #sandbox')).toHaveCount(0)
+  expect(requests).toEqual([])
+  await page.evaluate(() => { location.hash = 'sandbox' })
+  await expect(page.locator('#sandbox')).toHaveJSProperty('open', true)
+  await page.goBack()
+  await expect(page.locator('#sandbox')).toHaveCount(0)
+})
+
+test('public link checker: run, change the question, then try broken and private links', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', req => { if (req.method() === 'POST') requests.push(new URL(req.url()).pathname) })
+  await page.goto('/#sandbox')
+  const panel = page.locator('#sandbox')
+  await expect(panel).toHaveJSProperty('open', true)
+  await expect(panel).toBeInViewport()
+  await expect(panel.getByText('simulated run')).toBeVisible()
+  expect(requests).toEqual([])
+  const result = panel.getByRole('status')
+  const check = panel.getByRole('button', { name: 'check link' })
+  await check.click()
+  await expect(result).toContainText('17:00')
+  await expect(result).toContainText('HTTP 200')
+  await panel.getByLabel('question for the page').fill('When does dinner start?')
+  await expect(result).toBeEmpty()
+  await check.click()
+  await expect(result).toContainText('18:30')
+  await panel.getByRole('button', { name: linkExamples.broken.label }).click()
+  await check.click()
+  await expect(result).toContainText('HTTP 404')
+  await panel.getByRole('button', { name: linkExamples.signin.label }).click()
+  await check.click()
+  await expect(result).toContainText('sign-in needed')
+  await expect(result.locator('a')).toHaveCount(0)
+  await panel.getByLabel('public link').fill('https://example.org/unknown')
+  await check.click()
+  await expect(panel.getByRole('alert')).toContainText('simulation')
+  expect(requests).toEqual(Array(5).fill('/api/sandbox/run'))
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('live mode never populates reserved offline URLs or starts a check on open', async ({ page }) => {
+  let runs = 0
+  await page.route('**/api/sandbox', route => route.fulfill({ json: { mode: 'luxor', hosts: ['shop.example.com'] } }))
+  await page.route('**/api/sandbox/run', route => { runs++; return route.abort() })
+  await page.goto('/#sandbox')
+  const panel = page.locator('#sandbox')
+  await expect(panel.getByText(/limited to shop.example.com/)).toBeVisible()
+  await expect(panel.getByLabel('public link')).toHaveValue('')
+  await expect(panel.getByRole('button', { name: 'olive booking' })).toHaveCount(0)
+  await expect(panel.getByRole('button', { name: 'check link' })).toBeDisabled()
+  expect(runs).toBe(0)
+})

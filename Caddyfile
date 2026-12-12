@@ -1,0 +1,12 @@
+aurelia.amber.systems {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	reverse_proxy app:{$PORT:3000}
+}
