@@ -715,8 +715,8 @@ async function processFirstReview(store: Store, job: Job, now: number) {
   if (!zone) return
   const items = await reviewMail(messages, now, zone, modelConfig())
   const text = items.length
-    ? 'From your recent mail:\n' + items.map(({ quote }, i) => `${i + 1}. “${quote}”`).join('\n')
-    : 'I didn’t spot anything that needs your attention. I’ll keep an eye out and let you know if that changes.'
+    ? 'from your recent mail:\n' + items.map(({ quote }, i) => `${i + 1}. “${quote}”`).join('\n')
+    : 'i didn’t spot anything that needs your attention. i’ll keep an eye out and let you know if that changes.'
 
   await store.transaction(async tx => {
     const account = await reviewAccount(tx, job)

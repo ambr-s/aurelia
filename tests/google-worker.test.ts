@@ -1306,7 +1306,7 @@ test('an empty first review sends one private heads-up and later polls stay sile
   assert.equal(newSends.length, 2)
   assert.match(newSends[0].text, /Google connected/i)
   assert.equal(newSends[1].chatId, `chat-${OWNER}`)
-  assert.equal(newSends[1].text, 'I didn’t spot anything that needs your attention. I’ll keep an eye out and let you know if that changes.')
+  assert.equal(newSends[1].text, 'i didn’t spot anything that needs your attention. i’ll keep an eye out and let you know if that changes.')
   assert.equal(
     h.reads.filter((r) => r.source === 'email').length,
     emailReadsBefore,
