@@ -10,7 +10,10 @@ test('service links follow the computer and prefill the right private command', 
   const section = page.locator('.computer + .services')
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('it connects to all your services.')
   for (const service of ['Google Messages (SMS)', 'Gmail', 'Google Tasks', 'Google Calendar']) {
-    const action = section.getByText(service, { exact: true }).first()
+    const row = section.getByRole('listitem').filter({ hasText: service })
+    await expect(row.locator('blockquote')).toContainText('“')
+    await expect(row.locator('strong')).toHaveText(/^aurelia .+/)
+    const action = row.getByLabel(`link ${service} by text`, { exact: true })
     const command = service.includes('SMS') ? 'connect Google Messages' : 'connect Google'
     if (await action.getAttribute('href')) {
       expect(decodeURIComponent(await action.getAttribute('href') ?? '')).toContain('body=' + command)
