@@ -32,7 +32,9 @@ import {
   type OwnerTurn, type Personal, type Think,
 } from './assistant.ts'
 import { followupCommand } from './followup.ts'
-import { disconnectGmail, googleAccount, isGmailActive, issueGoogleLink, processGmailJob, validGoogleInvite } from './gmail.ts'
+import { reviewMail } from './mail-review.ts'
+import { modelConfig } from './model.ts'
+import { finishReview, recentInbox, reviewAccount, disconnectGmail, googleAccount, isGmailActive, issueGoogleLink, processGmailJob, validGoogleInvite } from './gmail.ts'
 import { clearPreview, GOOGLE_UNAVAILABLE, validPreview } from './google-consent.ts'
 import { enqueueOut, type OutPayload, type OwnerGate, type SendEffect } from './outbox.ts'
 import {
@@ -691,6 +693,33 @@ async function processEmail(store: Store, job: Job, io: IO, now: number): Promis
   await applyInput(store, job, io, now, live, { action: 'plan', planId: routed.planId }, facts, false, dedupId)
 }
 
+async function processFirstReview(store: Store, job: Job, now: number) {
+  const messages = await recentInbox(store, job)
+  if (!messages) return
+  const { planId } = job.payload as { planId: string }
+  const zone = await store.transaction(async tx => {
+    if (!await reviewAccount(tx, job)) return
+    return (await tx.get<PlanState>(planKey(planId)))?.plan.timezone
+  })
+  if (!zone) return
+  const items = await reviewMail(messages, now, zone, modelConfig())
+  const text = items.length
+    ? 'From your recent mail:\n' + items.map(({ quote }, i) => `${i + 1}. “${quote}”`).join('\n')
+    : 'I didn’t spot anything that needs your attention. I’ll keep an eye out and let you know if that changes.'
+
+  await store.transaction(async tx => {
+    const account = await reviewAccount(tx, job)
+    if (!account) return
+    const state = await tx.get<PlanState>(planKey(planId))
+    if (!state) return
+    const { plan } = state
+    await enqueueOut(tx, planId, plan.ownerChatId, {
+      type: 'send', to: plan.owner, text,
+    }, false, '', nextAudible(plan, now), job.id, undefined, { gmailId: account.connectionId })
+    await finishReview(tx, account)
+  })
+}
+
 type GmailMessage = { planId: string; connectionId: string; id: string; at: number; text: string }
 
 async function processInbox(store: Store, job: Job, io: IO, now: number) {
@@ -859,6 +888,7 @@ export async function processJob(store: Store, job: Job, io: IO, now = Date.now(
   if (job.kind === 'out') return processOut(store, job, io, now)
   if (job.kind === 'task') return processTask(store, job, io, now)
   if (job.kind === 'email') return processEmail(store, job, io, now)
+  if (job.kind === 'gmail-review') return processFirstReview(store, job, now)
   if (job.kind === 'gmail-message') return processInbox(store, job, io, now)
   if (job.kind === 'gmail-poll' || job.kind === 'gmail-revoke') return processGmailJob(store, job, now)
   if (job.kind === 'linq') return processLinq(store, job, io, now)

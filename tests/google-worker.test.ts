@@ -18,7 +18,7 @@
 //     fresh link and a newer link supersedes the previous one
 //   - a redelivery or a send retry never duplicates the reply, the invitation
 //     or the link
-//   - a gmail-poll on an empty inbox (and any review follow-up) stays silent
+//   - only the first empty Gmail review sends a private heads-up
 //   - POST /api/google/connect returns a Google URL and the usual cookie; no
 //     phone or token appears in either URL
 //   - the callback auto-links the grant to the originating owner chat, sends
@@ -617,7 +617,7 @@ test('connect returns a Google URL and the callback auto-links with one confirma
   assert.ok(!cb.headers.get('location')!.includes('447700000001'), 'no phone in the redirect')
 
   await h.drain(T0)
-  const confirmations = h.sent.slice(before)
+  const confirmations = h.sent.slice(before).filter(s => /Google connected/i.test(s.text))
   assert.equal(confirmations.length, 1, 'one durable confirmation')
   assert.match(confirmations[0].text, /Google connected/i)
   assert.equal(confirmations[0].chatId, `chat-${OWNER}`, 'only the original chat')
@@ -639,11 +639,12 @@ test('connect returns a Google URL and the callback auto-links with one confirma
   assert.equal((await h.req('/api/google/connect', { body: { token: link.token } })).status, 410)
 
   // a duplicate callback is answered without confirming twice
+  const beforeDuplicate = h.sent.length
   const duplicate = await completeGoogle(h, open)
   assert.equal(duplicate.status, 302)
   assert.match(duplicate.headers.get('location')!, new RegExp(`^${GOOGLE_PAGE}#(?:connected|error)$`))
   await h.drain(T0 + 1000)
-  assert.equal(h.sent.length, before + 1, 'a duplicate callback confirms nothing new')
+  assert.equal(h.sent.length, beforeDuplicate, 'a duplicate callback confirms nothing new')
 })
 
 test('a queued connection confirmation is suppressed after disconnect', { timeout: 30_000 }, async (t) => {
@@ -1286,7 +1287,7 @@ test('gmail-message: disconnecting while the mail is read sends nothing', { time
   assert.equal(mutations(h.calls).length, 0)
 })
 
-test('gmail-poll (and any review follow-up) stays silent on an empty inbox', { timeout: 30_000 }, async (t) => {
+test('an empty first review sends one private heads-up and later polls stay silent', { timeout: 30_000 }, async (t) => {
   const h = await harness()
   t.after(() => h.close())
 
@@ -1298,14 +1299,14 @@ test('gmail-poll (and any review follow-up) stays silent on an empty inbox', { t
   const emailReadsBefore = h.reads.filter((r) => r.source === 'email').length
   assert.equal((await completeGoogle(h, open)).status, 302)
 
-  // The first poll is due at connection +2s; a separate review job may be
-  // scheduled at +3s. With a mocked empty inbox neither may invent a message.
-  await h.drain(T0)
   await h.drain(T0 + 3500)
+  await h.drain(T0 + 350_000)
 
   const newSends = h.sent.slice(sentBefore)
-  assert.equal(newSends.length, 1, 'only the connection confirmation is sent')
+  assert.equal(newSends.length, 2)
   assert.match(newSends[0].text, /Google connected/i)
+  assert.equal(newSends[1].chatId, `chat-${OWNER}`)
+  assert.equal(newSends[1].text, 'I didn’t spot anything that needs your attention. I’ll keep an eye out and let you know if that changes.')
   assert.equal(
     h.reads.filter((r) => r.source === 'email').length,
     emailReadsBefore,
