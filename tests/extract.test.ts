@@ -521,6 +521,29 @@ test('nebius: time belonging to another event stays unrelated', async () => {
   assert.match(r.reason ?? '', /different event/)
 })
 
+test('nebius: unrelated updates keep proof without requiring a dinner quote or returning another event’s time', async () => {
+  process.env.NEBIUS_MODEL_ID = 'test-model'
+  const train = 'Quick one — my train to the city now leaves at 18:40, not 18:15.'
+  for (const [source, result] of [
+    [train, extraction('unrelated', null, '', { matched_event: 'other_event' })],
+    [train, extraction('unrelated', '18:40', '18:40', { matched_event: 'other_event' })],
+    ['I’ll bring wine.', extraction('unrelated', null, '  ')],
+  ] as const) {
+    globalThis.fetch = async () => completionBody(result)
+    const facts = await extract(source, ctx)
+    assert.equal(facts.kind, 'unrelated')
+    assert.equal(facts.time, null)
+    assert.ok(facts.quote.trim() && source.includes(facts.quote))
+    assert.ok(facts.proof?.model)
+  }
+})
+
+test('nebius: an empty unrelated quote cannot hide a clear dinner change', async () => {
+  process.env.NEBIUS_MODEL_ID = 'test-model'
+  globalThis.fetch = async () => completionBody(extraction('unrelated', null, ''))
+  assert.equal((await extract(booking('18:30'), ctx)).kind, 'uncertain')
+})
+
 test('nebius: suggested_action is never authoritative', async () => {
   const src = booking('18:30')
   globalThis.fetch = (async (url: string | URL | Request) =>
