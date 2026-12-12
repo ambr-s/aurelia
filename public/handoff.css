@@ -1,0 +1,39 @@
+:root { color: #173f32; background: #faf9f3; font: 16px/1.45 "DM Sans", system-ui, sans-serif }
+* { box-sizing: border-box }
+[hidden], #error:empty { display: none }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column }
+header, nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
+header { padding: 14px 20px; border-bottom: 1px solid #dedfcf }
+nav { margin-left: auto }
+h1, h2 { margin: 0; font: 500 1.65rem/1.15 Fraunces, Georgia, serif; letter-spacing: -.035em }
+#state, #deadline { color: #48685c; font-size: .875rem }
+button, input { padding: 10px 14px; color: inherit; font: inherit; border: 1px solid #b6c3b7; border-radius: 10px; background: white; max-width: 100% }
+button { cursor: pointer; font-size: .9rem; font-weight: 600; border-radius: 24px }
+.primary { background: #def58d; border-color: #c8e060 }
+button:hover { border-color: #173f32 }
+button:disabled { opacity: .55; cursor: wait }
+#intro { margin: 8vh auto; max-width: 35rem; padding: 24px }
+#intro h2 { font-size: 2.5rem }
+#error { margin: 12px 20px; color: #922e20 }
+main { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,22vw); flex: 1 }
+#window { min-width: 0; background: #eef0e7; overflow: auto }
+#toolbar { display: flex; gap: 10px; align-items: center; padding: 10px; flex-wrap: wrap }
+#site { margin-right: auto; font-size: .85rem }
+#screen { width: 100%; aspect-ratio: 1200/780; display: block; cursor: pointer; touch-action: pinch-zoom }
+#screen:focus { outline: 2px solid #426848; outline-offset: -2px }
+#keyboard { width: calc(100% - 20px); margin: 10px }
+@media (pointer: fine) { #keyboard { display: none } }
+aside { padding: 20px; overflow: auto; height: calc(100dvh - 80px); overflow-wrap: anywhere }
+article { border-top: 1px solid #d7dacb; padding: 16px 0 }
+article p { margin: 6px 0 14px }
+summary { cursor: pointer; font-weight: 600 }
+input { display: block; width: 100%; margin: 5px 0 12px }
+label { display: block; margin-top: 10px }
+@media (max-width: 800px) {
+  main { display: block }
+  #window { min-height: 250px }
+  aside { height: auto }
+  nav { margin: 0; gap: 6px }
+  header { padding: 12px }
+  button { padding: 10px; font-size: .82rem }
+}

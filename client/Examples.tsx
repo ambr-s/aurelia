@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronRight, Download, FileText, Inbox, ListChecks, Mail, Monitor, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronRight, Download, FileText, Inbox, ListChecks, Mail, Send } from 'lucide-react'
 import { Afternoon } from './Afternoon.tsx'
 import { Mark } from './Art.tsx'
 import './examples.css'
-import './computer.css'
 
 const CHOICES = [
   { label: 'Gmail', Icon: Mail },
@@ -95,21 +94,6 @@ const EXCHANGES: Record<Label, Exchange> = {
 const DRAFT = 'hey jo, here are those slides i promised. let me know what you think!'
 
 export default function Examples() {
-  return (
-    <>
-      <Conversations />
-      <aside className="computer-note">
-        <h2><Monitor size={24} aria-hidden /> aurelia has a full computer</h2>
-        <p>
-          for live link checks, aurelia uses <a href="https://luxor.ai/">Luxor</a> to open public pages in an isolated browser.
-          {' '}it can find a booking deadline or spot a sign-in screen before you share the link.
-        </p>
-      </aside>
-    </>
-  )
-}
-
-function Conversations() {
   const [selected, setSelected] = useState<Label>('Gmail')
   const [preview, setPreview] = useState(false)
   const { email, entry, reply } = EXCHANGES[selected]

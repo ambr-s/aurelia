@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>aurelia’s browser</title>
+  <link rel="stylesheet" href="/handoff.css">
+  <script defer src="/handoff.js"></script>
+</head>
+<body>
+  <header>
+    <h1>aurelia’s browser</h1>
+    <span id="state" role="status">private session</span>
+    <nav hidden>
+      <button id="refresh">reconnect view</button>
+      <button id="end">end session</button>
+      <button id="toggle" class="primary">hand back to aurelia</button>
+    </nav>
+  </header>
+  <section id="intro">
+    <h2>help me pair Google Messages</h2>
+    <p>you’ll be using my live cloud browser, running in an isolated Luxor VM. aurelia relays the screen and your input, including sign-in keystrokes. only join if you requested this link. the cloud browser has access to your signed-in account. sign in on Google’s own page and confirm pairing on your phone.</p>
+    <p>i’m paused until you hand back. then i’ll check the open chat and recent previews for plans, including group texts. you can keep watching, type, or pause me again. i won’t send texts or save calendar events.</p>
+    <p>closing this tab leaves my browser running for up to 15 minutes. text “connect Google Messages” again to rejoin. end the session to close it sooner. you can also unpair it in Google Messages on your phone.</p>
+    <button class="primary" id="join">join aurelia’s browser</button>
+  </section>
+  <p id="error" role="alert"></p>
+  <main hidden>
+    <section id="window" aria-label="aurelia’s live browser">
+      <div id="toolbar">
+        <strong id="site">connecting…</strong>
+        <select id="tabs" aria-label="browser tab" hidden></select>
+        <button id="full">full screen</button>
+      </div>
+      <img id="screen" alt="live browser window" tabindex="0" draggable="false">
+      <input type="password" autocomplete="off" id="keyboard" placeholder="tap to use your keyboard" aria-label="type into the remote browser">
+    </section>
+    <aside>
+      <h2>Google Messages</h2>
+      <p id="help"></p>
+      <p id="deadline"></p>
+      <div id="notes"></div>
+    </aside>
+  </main>
+</body>
+</html>

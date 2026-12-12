@@ -24,6 +24,7 @@ export type Think = (text: string, context: Context) => Promise<Intent>
 export const offlineThink: Think = (text, context) => understand(text, context, null)
 export type OwnerTurn =
   | { kind: 'reply'; text: string; previewId?: string; remember?: boolean; clarify?: boolean; setup?: true }
+  | { kind: 'messages' }
   | { kind: 'forget' | 'skipGoogle' }
   | { kind: 'disconnect' | 'list' | 'trial' }
   | { kind: 'done'; title: string }
@@ -138,6 +139,8 @@ export async function ownerTurn(store: Store, think: Think, state: Personal & { 
   if (at < (state.previousAt ?? 0) && decision) return { kind: 'reply', text: 'That reply arrived out of order. Please confirm the latest preview.' }
   if (decision) return { kind: 'reply', text: await googleDecision(store, plan.id, plan.owner, decision[2], /^yes$/i.test(decision[1]), now, at) }
   if (googleReply.test(raw)) return { kind: 'reply', text: 'Please reply on one line with YES or NO, a space and the exact Google code.' }
+  if (/^(?:(?:can|could|would) you )?(?:please )?(?:connect|link|pair|read|check|scan) (?:my )?(?:google messages|texts|text messages)(?: for (?:appointments|reminders|plans))?[.!?]?$/i.test(greetless(raw))) return { kind: 'messages' }
+  if (/handoff\.html/i.test(raw)) return { kind: 'reply', text: 'Keep that link private. Text “connect Google Messages” for a new one.' }
   if (privateGoogleText(raw)) return { kind: 'reply', text: 'Keep your sign-in link private. Text “connect Google” for a new one.' }
   if (setupRequest(raw)) return googleSetup()
   if (/^disconnect (?:my )?(?:google|gmail)(?: account)?[.!]?$/i.test(raw)) return { kind: 'disconnect' }
@@ -203,6 +206,10 @@ export async function applyOwner(tx: Tx, state: Personal & { plan: Plan }, turn:
   }
   if ((state.previousAt ?? 0) > at) return { text: 'That message arrived out of order. Please repeat it if it still applies.' }
   state.previousAt = at
+  if (turn.kind === 'messages') {
+    delete state.previous
+    return { text: 'I need help pairing Google Messages in my cloud browser. Join privately within 15 minutes, sign in there, then hand back to me. Anyone with this link could control my browser. Never forward it.' }
+  }
   if (turn.kind === 'forget') {
     delete state.previous
     delete state.name

@@ -31,6 +31,8 @@ import {
   rememberConversation, reminderText, reminderValid,
   type OwnerTurn, type Personal, type Think,
 } from './assistant.ts'
+import type { BrowserSession } from './browser-session.ts'
+import { browserTick, issueHandoff, prepareBrowser, validHandoff } from './handoff.ts'
 import { followupCommand } from './followup.ts'
 import { reviewMail } from './mail-review.ts'
 import { modelConfig } from './model.ts'
@@ -53,6 +55,7 @@ export type TaskPayload = { planId: string; key: string }
 export type { OutPayload } from './outbox.ts'
 
 export type IO = {
+  browser?: BrowserSession
   send: (chatId: string, text: string, key: string) => Promise<string>
   read: ExtractFn
   think?: Think
@@ -331,6 +334,14 @@ async function applyInput(
       if (reply.schedule) {
         effects.push({ type: 'schedule', key: reply.schedule.id, at: reply.schedule.fireAt, revision: before.revision })
         await addMirror(tx, [{ direction: 'out', summary: 'Reminder set', at: now }])
+      }
+      if (personal.kind === 'messages' && input.at >= (state.previousAt ?? 0)) {
+        const link = await issueHandoff(tx, before, now)
+        if (link) {
+          ownerGate = { handoff: link.digest }
+          if (link.rejoin) reply.text = 'I’ve paused in the same browser. Rejoin before the original session ends. Keep this link private.'
+          reply.text += '\n' + link.url
+        } else reply.text = 'Google Messages pairing isn’t available on this server.'
       }
       if (reply.previewId) ownerGate = { previewId: reply.previewId }
       setupRequested = !!reply.setup
@@ -783,8 +794,9 @@ async function processOut(store: Store, job: Job, io: IO, now: number): Promise<
     if (!p.planId) return { ok: true, chatId: p.chatId } // plan-less help reply
     const state = await tx.get<PlanState>(planKey(p.planId))
     if (!state) return { ok: false, chatId: null }
-    if (p.previewId || p.gmailId || p.reminderId || p.googleConnectionId || p.googleInvite) {
+    if (p.handoff || p.previewId || p.gmailId || p.reminderId || p.googleConnectionId || p.googleInvite) {
       if (p.to !== state.plan.owner || p.chatId !== state.plan.ownerChatId) return { ok: false, chatId: null }
+      if (p.handoff && (await validHandoff(tx, p.planId, p.handoff, now))?.phase !== 'waiting') return { ok: false, chatId: null }
       if (p.googleInvite && !await validGoogleInvite(tx, p.planId, p.googleInvite)) return { ok: false, chatId: null }
       if (p.googleConnectionId && (await googleAccount(tx, p.planId))?.connectionId !== p.googleConnectionId) {
         return { ok: false, chatId: null }
@@ -827,10 +839,16 @@ async function processOut(store: Store, job: Job, io: IO, now: number): Promise<
   }
   if (!gate.ok || !gate.chatId) return // revoked/superseded/stopped: silent skip
   const dispatchChatId = gate.chatId
+  let outgoing = p.text
+  if (p.handoff && p.planId) {
+    const state = await prepareBrowser(store, p.planId, p.handoff, io.browser)
+    if (state === 'skip') return
+    if (state === 'failed') outgoing = 'I couldn’t open my browser. Please try again in a minute.'
+  }
 
   let vendorMessageId: string | null = null
   try {
-    vendorMessageId = await io.send(dispatchChatId, p.text, p.key)
+    vendorMessageId = await io.send(dispatchChatId, outgoing, p.key)
   } catch (err) {
     if (job.attempts < 4) throw err // caller retries with the same job
     // terminal failure: fold it back into the plan so the owner is informed
@@ -885,6 +903,7 @@ async function processOut(store: Store, job: Job, io: IO, now: number): Promise<
  * caller finishes the job.
  */
 export async function processJob(store: Store, job: Job, io: IO, now = Date.now()): Promise<void> {
+  if (job.kind === 'browser') return browserTick(store, job, io.browser)
   if (job.kind === 'out') return processOut(store, job, io, now)
   if (job.kind === 'task') return processTask(store, job, io, now)
   if (job.kind === 'email') return processEmail(store, job, io, now)

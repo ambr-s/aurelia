@@ -1,0 +1,20 @@
+.services { padding-block: clamp(36px, 5vw, 70px); border-top: 1px solid var(--line) }
+.services h2 { margin: 0; font: 540 clamp(36px, 4.5vw, 56px)/1.06 var(--font-display); letter-spacing: -.035em; text-wrap: balance }
+.services h2 em { font-weight: inherit }
+.services ul { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 7%; margin: 40px 0; padding: 0; list-style: none }
+.services li { display: flex; align-items: flex-start; gap: 18px }
+.services li > span { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 48% 52% 45% 55%; background: var(--lime); transform: rotate(-6deg) }
+.services li:nth-child(2) > span { background: #ffd9c2; transform: rotate(6deg) }
+.services li:nth-child(3) > span { background: #d5e6bc }
+.services li:nth-child(4) > span { background: #fce09b; transform: rotate(4deg) }
+.services h3 { margin: 0; font: 560 clamp(21px, 2vw, 26px)/1.2 var(--font-display); letter-spacing: -.025em }
+.services :is(button, a) { display: inline-flex; align-items: center; gap: 6px; color: inherit; background: none; border: 0; padding: 0; min-height: 40px; cursor: pointer; font: inherit; letter-spacing: inherit; text-align: left; text-decoration: none }
+.services :is(button, a):hover { text-decoration: underline; text-underline-offset: 4px }
+.services p { color: var(--ink-soft); margin: 4px 0 0; font-size: 17px; line-height: 1.5; text-wrap: pretty }
+.services .services-how { padding-top: 22px; border-top: 1px solid var(--line) }
+@media (max-width: 760px) {
+  .services ul { grid-template-columns: 1fr; gap: 24px; margin-block: 28px }
+  .services li { gap: 12px }
+  .services li > span { width: 43px; height: 43px }
+  .services p { font-size: 16px }
+}

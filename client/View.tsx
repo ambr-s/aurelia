@@ -21,6 +21,8 @@ import {
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { Decision, Evidence, Name, Person, Replay, Turn, Update } from '../shared/contract.ts'
+import Services from './Services.tsx'
+import Computer from './Computer.tsx'
 import Examples from './Examples.tsx'
 import { Avatar, Mark, Restaurant } from './Art.tsx'
 import {
@@ -825,11 +827,17 @@ function TurnsFooter() {
 export default function DemoView(props: ViewProps) {
   const { view, line, autoSecondsLeft } = props
   const hasProposal = view.status === 'proposed' && view.proposal != null
+  const [command, setCommand] = useState<string>()
   const sms = smsHref(line)
+  const canSms = useCanSms()
+  const showText = (body?: string) => {
+    setCommand(body)
+    dialog.current?.showModal()
+  }
   const dialog = useRef<HTMLDialogElement>(null)
   const text = {
-    sms: useCanSms() ? sms : null,
-    openDialog: () => dialog.current?.showModal(),
+    sms: canSms ? sms : null,
+    openDialog: () => showText(),
   }
 
   // A shared #demo URL can arrive before React mounts the section.
@@ -840,7 +848,7 @@ export default function DemoView(props: ViewProps) {
   return (
     <div className="page">
       <TopBar text={text} />
-      <TextDialog line={line} href={sms} dialog={dialog} />
+      <TextDialog line={line} href={smsHref(line, command)} dialog={dialog} />
       <main>
         <Intro text={text} />
         <section id="demo" className="ph-no-capture ph-mask" aria-labelledby="demo-title" tabIndex={-1}>
@@ -890,6 +898,8 @@ export default function DemoView(props: ViewProps) {
             </div>
           </div>
         </section>
+        <Computer />
+        <Services line={canSms ? line : null} showText={showText} />
         <div className="column">
           {props.sandbox && <Suspense fallback={null}><LinkCheck /></Suspense>}
           <TurnsFooter />

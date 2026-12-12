@@ -10,6 +10,7 @@ export type OwnerGate = {
   gmailId?: string
   googleConnectionId?: string
   googleInvite?: string
+  handoff?: string
 }
 export type OutPayload = OwnerGate & {
   planId: string | null // null for plan-less help replies

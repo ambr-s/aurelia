@@ -7,6 +7,7 @@ import { ServiceError } from './inference.ts'
 import { inferenceMode } from './model.ts'
 import type { Store } from './store.ts'
 import { gmailRouter, googleConfigured } from './gmail.ts'
+import { handoffRouter } from './handoff.ts'
 import { labRouter } from './lab.ts'
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -66,6 +67,12 @@ export function createApp(store: Store) {
     }
     res.status(200).json({ ok: true })
   })
+  app.get('/handoff.html', (_req, res, next) => {
+    res.set({ 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; img-src data:; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" })
+    next()
+  })
+  app.use('/api/handoff', handoffRouter(store))
   app.use('/api/google', gmailRouter(store))
   app.use('/api/sandbox', labRouter(store))
   app.use(['/api', '/webhooks'], (_req, res) => { res.status(404).json({ error: 'Unknown endpoint.' }) })

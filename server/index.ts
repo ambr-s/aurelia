@@ -10,6 +10,7 @@ import { inference, reserveModel } from './inference.ts'
 import { understand, type Context } from './conversation.ts'
 import { sendLinq } from './adapters.ts'
 import { processJob } from './worker.ts'
+import { closeBrowsers } from './browser-session.ts'
 import { shutdownPostHog } from './posthog.ts'
 import { log, shutdownLogs } from './logs.ts'
 
@@ -87,6 +88,7 @@ async function stop() {
   if (stopping) return
   stopping = true
   await Promise.all([worker, vite?.close(), new Promise<void>(resolve => server.close(() => resolve()))])
+  await closeBrowsers()
   await store.close()
   log('info', 'server_stopped')
   await shutdownLogs()
